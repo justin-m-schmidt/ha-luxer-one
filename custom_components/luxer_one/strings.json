@@ -1,0 +1,97 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Luxer One",
+        "description": "Add each person's Luxer One account one at a time. The TRMNL display is optional.",
+        "menu_options": {
+          "account": "Luxer One account",
+          "trmnl": "TRMNL display"
+        }
+      },
+      "account": {
+        "title": "Luxer One account",
+        "description": "Luxer One emails a sign-in code to this address. Signing in here signs the account out of any other screen or tool that used it, such as a TRMNL plugin that signs in by itself. The Luxer One phone app is not affected.",
+        "data": {
+          "email": "Email",
+          "nickname": "Nickname"
+        },
+        "data_description": {
+          "email": "The email used in the Luxer One app.",
+          "nickname": "Shown on this person's packages. Leave empty to use the first part of the email."
+        }
+      },
+      "code": {
+        "title": "Check your email",
+        "description": "Luxer One emailed a sign-in code to {email}.",
+        "data": {
+          "code": "Verification code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to Luxer One again",
+        "description": "Luxer One signed {email} out. Submit to have a new sign-in code emailed to that address."
+      },
+      "reauth_code": {
+        "title": "Check your email",
+        "description": "Luxer One emailed a sign-in code to {email}.",
+        "data": {
+          "code": "Verification code"
+        }
+      },
+      "trmnl": {
+        "title": "TRMNL display",
+        "description": "Sends the packages of every account to the \"Luxer One (Home Assistant)\" plugin on your TRMNL.",
+        "data": {
+          "webhook_url": "Webhook URL"
+        },
+        "data_description": {
+          "webhook_url": "Copy it from the plugin's settings on trmnl.com."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach Luxer One. Try again in a moment.",
+      "invalid_email": "Luxer One did not accept this address. Use the one from the Luxer One app.",
+      "invalid_code": "That code did not work. A new one is on its way.",
+      "invalid_webhook": "That is not a TRMNL webhook URL. It starts with https://trmnl.com/api/custom_plugins/"
+    },
+    "abort": {
+      "already_configured": "This is already set up.",
+      "reauth_successful": "Signed in again."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "nickname": "Nickname",
+          "webhook_url": "Webhook URL"
+        }
+      }
+    },
+    "error": {
+      "invalid_webhook": "That is not a TRMNL webhook URL. It starts with https://trmnl.com/api/custom_plugins/"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "packages": { "name": "Packages" },
+      "picked_up": { "name": "Picked up" },
+      "trmnl_last_update": { "name": "Last update" }
+    },
+    "event": {
+      "package_activity": {
+        "name": "Package activity",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "delivered": "Delivered",
+              "picked_up": "Picked up"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "domain": "luxer_one",
+  "name": "Luxer One",
+  "codeowners": ["@justin-m-schmidt"],
+  "config_flow": true,
+  "dependencies": ["http", "frontend"],
+  "documentation": "https://github.com/justin-m-schmidt/ha-luxer-one",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/justin-m-schmidt/ha-luxer-one/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

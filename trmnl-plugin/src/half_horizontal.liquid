@@ -1,0 +1,41 @@
+{% assign xl = false %}{% if trmnl.device.width > 1000 or trmnl.device.height > 1000 %}{% assign xl = true %}{% endif %}
+{% assign cf = trmnl.plugin_settings.custom_fields_values %}
+{% assign v = cf.show_codes | append: "" %}{% assign codes = false %}{% if v == "true" or v == "yes" %}{% assign codes = true %}{% endif %}
+{% assign v = cf.phone_qr | append: "" %}{% assign qr = false %}{% if v == "true" or v == "yes" %}{% if pickup_url and pickup_url != "" %}{% assign qr = true %}{% endif %}{% endif %}
+{% assign now_s = "now" | date: "%s" | plus: 0 %}{% assign age = 0 %}{% if ts %}{% assign age = now_s | minus: ts %}{% endif %}
+{% assign v = cf.hide_when_idle | append: "" %}{% assign hide = false %}{% if state == "empty" and empty_since and empty_since > 0 %}{% if v == "true" or v == "yes" %}{% assign idle = now_s | minus: empty_since %}{% if idle >= 86400 %}{% assign hide = true %}{% endif %}{% endif %}{% endif %}
+{% assign msg = false %}{% if state == nil or state == "" or state == "setup" or state == "auth" or state == "error" %}{% assign msg = true %}{% endif %}
+{% assign qsize = pickup_qr %}{% if xl %}{% assign qsize = pickup_qr | times: 8 | divided_by: 5 %}{% endif %}
+{% if msg %}
+  {% render "lx_message", state: state, names: names, error: error, compact: true, xl: xl %}
+{% elsif count == 0 %}
+<div class="layout layout--row layout--center gap--[28px]">
+  {% if xl %}{% render "lx_locker", size: 200 %}{% else %}{% render "lx_locker", size: 130 %}{% endif %}
+  <div class="flex flex--col flex--left gap--[4px]">
+    <span class="value lg:value--xlarge">All picked up</span>
+    <span class="label lg:label--large">No packages waiting in your {% if multi %}lockers{% else %}locker{% endif %}</span>
+    {% if picked_total and picked_total > 0 %}<span class="label label--outline label--small lg:label--large"><span><span class="text--bold">{{ picked_total }}{% if picked_more %}+{% endif %}</span> picked up so far</span></span>{% endif %}
+    {% if notice and notice != "" %}{% render "lx_people", people: people, small: true, align: "left" %}{% endif %}
+  </div>
+</div>
+{% else %}
+<div class="layout layout--col layout--stretch-x">
+  <div class="flex flex--row flex--center-y lg:portrait:flex--wrap gap--[18px] w--full">
+    <div class="flex flex--col flex--center-x gap--[4px] {% if qr %}w--[26cqw]{% else %}w--[34cqw]{% endif %} flex-none">
+      <div class="flex flex--row flex--center-y gap--[12px]">
+        {% if xl %}{% render "lx_package", size: 150 %}{% else %}{% render "lx_package", size: 96 %}{% endif %}
+        <span class="value value--xxlarge lg:value--mega">{{ count }}</span>
+      </div>
+      <span class="label label--small lg:label--large text--bold">{{ noun | capitalize }} to pick up</span>
+      {% if multi %}{% render "lx_people", people: people, small: true %}{% endif %}
+    </div>
+    <div class="border--v-black stretch-y"></div>
+    <div class="stretch-x">
+      {% render "lx_list", packages: packages, count: count, rows: 2, pad: 5, xl: xl, codes: codes %}
+    </div>
+    {% if qr %}{% render "lx_qr", url: pickup_url, size: qsize, compact: true %}{% endif %}
+  </div>
+</div>
+{% endif %}
+{% render "lx_title_bar", state: state, updated: updated, notice: notice, age: age %}
+{% if hide %}<script>window.TRMNL_SKIP_DISPLAY = true;</script>{% endif %}

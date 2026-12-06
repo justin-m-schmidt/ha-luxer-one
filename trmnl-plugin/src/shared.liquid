@@ -1,0 +1,93 @@
+{% template lx_package %}
+<svg xmlns="http://www.w3.org/2000/svg" width="{{ size }}" height="{{ size }}" viewBox="0 0 120 120" fill="none" stroke="#000" stroke-width="{{ stroke | default: 6 }}" stroke-linejoin="round" stroke-linecap="round" class="flex-none">
+  <path d="M60 12 L104 34 L104 86 L60 108 L16 86 L16 34 Z" fill="#fff"></path>
+  <path d="M16 34 L60 56 L104 34"></path>
+  <path d="M60 56 L60 108"></path>
+  <path d="M38 23 L82 45 L82 62"></path>
+</svg>
+{% endtemplate %}
+
+{% template lx_locker %}
+<svg xmlns="http://www.w3.org/2000/svg" width="{{ size }}" height="{{ size }}" viewBox="0 0 120 120" fill="none" stroke="#000" stroke-width="{{ stroke | default: 5 }}" stroke-linejoin="round" stroke-linecap="round" class="flex-none">
+  <rect x="40" y="12" width="68" height="88" rx="3" fill="#fff"></rect>
+  <rect x="54" y="26" width="40" height="60" stroke-width="3"></rect>
+  <path d="M40 12 L54 26 M108 12 L94 26 M40 100 L54 86 M108 100 L94 86" stroke-width="3"></path>
+  <path d="M40 12 L14 24 L14 112 L40 100 Z" fill="#fff"></path>
+  <circle cx="22" cy="68" r="2.5" fill="#000" stroke-width="3"></circle>
+  <path d="M66 106 L112 106" stroke-width="3" stroke-dasharray="1 7"></path>
+</svg>
+{% endtemplate %}
+
+{% template lx_list %}
+<div class="flex flex--col gap--[{{ pad | default: 9 }}px] w--full">
+  {% assign mark = 32 %}{% if big %}{% assign mark = 46 %}{% endif %}{% if xl %}{% assign mark = mark | times: 3 | divided_by: 2 %}{% endif %}
+  {% for p in packages limit: rows %}
+  {% unless forloop.first %}<div class="border--h-black w--full"></div>{% endunless %}
+  <div class="flex flex--row flex--center-y gap--[12px] w--full">
+    {% if p.icon != "" %}<img src="{{ p.icon }}" alt="{{ p.carrier }}" width="{{ mark }}" height="{{ mark }}" class="flex-none w--[{{ mark }}px] h--[{{ mark }}px]">{% else %}{% render "lx_package", size: mark, stroke: 8 %}{% endif %}
+    <div class="flex flex--col flex--left gap--[2px] stretch-x">
+      <span class="title{% unless big %} title--small{% endunless %} lg:title--large" data-clamp="1" data-clamp-lg="2">{{ p.title }}</span>
+      {% if p.detail != "" %}<span class="label{% unless big %} label--small{% endunless %} lg:label--large" data-clamp="1">{{ p.detail }}</span>{% endif %}
+    </div>
+    {% if p.who != "" %}<span class="label label--filled{% unless big %} label--small{% endunless %} lg:label--large flex-none">{{ p.who }}</span>{% endif %}
+    {% if codes and p.code != "" %}<span class="label label--outline lg:label--large flex-none">{{ p.code }}</span>{% endif %}
+  </div>
+  {% endfor %}
+  {% if count > rows %}
+  {% assign more = count | minus: rows %}
+  <div class="border--h-black w--full"></div>
+  <div class="flex flex--row flex--left w--full"><span class="label label--small lg:label--base">+ {{ more }} more</span></div>
+  {% endif %}
+</div>
+{% endtemplate %}
+
+{% template lx_qr %}
+<div class="flex flex--row flex--center-y gap--[12px] rounded--base p--2 bg--white{% if compact %} flex-none lg:portrait:w--full{% else %} w--full{% endif %}" style="border:2px solid #000;">
+  <div class="flex flex--col flex--left gap--[2px] stretch-x">
+    {% if compact %}
+    <span class="label lg:label--large text--bold"><span>Scan<br>for<br>codes</span></span>
+    {% else %}
+    <span class="title title--small lg:title--large">Scan for codes</span>
+    <span class="label label--small lg:label--base">Opens them on your phone</span>
+    {% endif %}
+  </div>
+  <div class="flex-none" style="width:{{ size }}px; height:{{ size }}px;">{{ url | qr_code }}</div>
+</div>
+{% endtemplate %}
+
+{% template lx_people %}
+<div class="flex flex--row flex--wrap {% if align == "left" %}flex--left{% else %}flex--center-x{% endif %} gap--[16px]">
+  {% for q in people %}<span class="label{% if small %} label--small{% endif %} lg:label--large"><span>{{ q.name }}&nbsp;<span class="text--bold">{% if q.note %}· {{ q.note }}{% else %}{{ q.count }}{% endif %}</span></span></span>{% endfor %}
+</div>
+{% endtemplate %}
+
+{% template lx_message %}
+<div class="layout layout--col layout--center {% if compact %}gap--[6px]{% else %}gap--[12px]{% endif %}">
+  {% unless compact %}{% if xl %}{% render "lx_locker", size: 150 %}{% else %}{% render "lx_locker", size: 96 %}{% endif %}{% endunless %}
+  {% if state == "error" %}
+    <span class="title{% if compact %} title--small{% endif %} lg:title--large">Couldn't load Luxer One</span>
+    <span class="{% if compact %}label label--small lg:label--large{% else %}description lg:description--large{% endif %} w--max-[70cqw] text--center">{{ error }}</span>
+    {% unless compact %}<span class="label label--small lg:label--base">Home Assistant keeps trying.</span>{% endunless %}
+  {% elsif state == "auth" %}
+    <span class="title{% if compact %} title--small{% endif %} lg:title--large">Sign in again</span>
+    <span class="{% if compact %}label label--small lg:label--large{% else %}description lg:description--large{% endif %} w--max-[70cqw] text--center">Luxer One signed {{ names }} out.</span>
+    <span class="label label--small lg:label--base text--center">In Home Assistant open Settings, Devices &amp; services, Luxer One.</span>
+  {% elsif state == "setup" %}
+    <span class="title{% if compact %} title--small{% endif %} lg:title--large">Add your Luxer One account</span>
+    <span class="{% if compact %}label label--small lg:label--large{% else %}description lg:description--large{% endif %} w--max-[70cqw] text--center">In Home Assistant open Settings, Devices &amp; services, Luxer One and add an account.</span>
+  {% else %}
+    <span class="title{% if compact %} title--small{% endif %} lg:title--large">Waiting for Home Assistant</span>
+    <span class="{% if compact %}label label--small lg:label--large{% else %}description lg:description--large{% endif %} w--max-[70cqw] text--center">Add the TRMNL display to the Luxer One integration in Home Assistant, using this plugin's webhook URL.</span>
+  {% endif %}
+</div>
+{% endtemplate %}
+
+{% template lx_title_bar %}
+<div class="title_bar">
+  <div class="image image-stroke image-stroke--large">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 120 120" fill="none" stroke="#000000" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"><path d="M60 12 L104 34 L104 86 L60 108 L16 86 L16 34 Z"/><path d="M16 34 L60 56 L104 34"/><path d="M60 56 L60 108"/></svg>
+  </div>
+  <span class="title">Luxer One</span>
+  <span class="instance">{% if state == "error" %}Luxer One error{% elsif state == "auth" %}Sign-in needed{% elsif state == nil or state == "" or state == "setup" %}Home Assistant{% elsif age > 2700 %}Home Assistant silent since {{ updated }}{% elsif notice and notice != "" %}{{ notice }}{% else %}Updated {{ updated }}{% endif %}</span>
+</div>
+{% endtemplate %}

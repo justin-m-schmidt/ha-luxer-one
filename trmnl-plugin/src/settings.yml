@@ -1,0 +1,31 @@
+---
+strategy: webhook
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+framework_version: 3.4.3
+custom_fields:
+- keyname: about
+  field_type: author_bio
+  name: About This Plugin
+  category: personal
+  description: Shows how many packages are waiting in your Luxer One lockers, with the carrier and locker of each on larger layouts, and an empty open locker once everything is picked up. The packages come from the Luxer One integration for Home Assistant, which signs in to Luxer One for every person in the household and sends the list here, so the display and Home Assistant can both use it. Unofficial, not affiliated with Luxer One. Created by Justin.
+  github_url: https://github.com/justin-m-schmidt/ha-luxer-one
+- keyname: show_codes
+  field_type: boolean
+  name: Show locker access codes
+  description: Shows each package's pickup code next to it. Leave off if visitors can see the screen.
+  default: false
+- keyname: phone_qr
+  field_type: boolean
+  name: QR code for your phone
+  description: Adds a QR code to the screen. Scanning it opens a page on your phone with each package's access code and locker QR. Anyone who can scan the screen gets the codes.
+  default: false
+- keyname: hide_when_idle
+  field_type: boolean
+  name: Hide when nothing is waiting
+  description: Leaves this screen out of your playlist once the lockers have been empty for a full day. It comes back by itself when a package arrives. Sign-in and error screens always show.
+  default: false
+name: Luxer One (Home Assistant)
+description: Locker packages via Home Assistant
+refresh_interval: 15
