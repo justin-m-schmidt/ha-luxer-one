@@ -40,6 +40,8 @@ Event data: `account`, `carrier`, `locker`, `location`, `where`, `access_code`, 
 type: custom:luxer-one-packages-card
 ```
 
+On a phone it shows one package at a time with its access code and locker QR code. In a wide window it shows every package in a list, totals per person, and a QR code that puts the codes on your phone.
+
 It finds every Luxer One account by itself. Options: `title`, `entities` (a list of packages sensors, to limit it), `height` (any CSS length; by default the card fills a panel view).
 
 ## TRMNL display

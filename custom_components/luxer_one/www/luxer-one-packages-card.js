@@ -2300,7 +2300,9 @@ var qrcode = function() {
 
 (function () {
   "use strict";
-  var VERSION = "0.1.0";
+  var VERSION = "0.2.0";
+  // The page a phone opens from the desktop view's QR code. The codes travel after the "#", which is never sent to a server.
+  var PICKUP_PAGE = "https://justin-m-schmidt.github.io/luxer-one-locker-codes-page-for-trmnl/";
   var KEY = "luxer-one-card-picked-v1";
   var KEEP_MS = 7 * 24 * 3600 * 1000;
 
@@ -2367,10 +2369,86 @@ var qrcode = function() {
     "  .app { gap: 6px; max-width: none; } h1 { font-size: 16px; }",
     "}",
     "@container (max-height: 430px) and (orientation: portrait) { .hint { display: none; } }",
+    /* Wide spaces (a laptop or desktop): nobody carries those to the lockers, so show everything at a glance and hand the codes to a phone. */
+    ".desk { display: none; }",
+    "@container (min-width: 860px) and (min-height: 460px) {",
+    "  .app { display: none; }",
+    "  .desk { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 18px 22px; height: 100%; max-width: 1180px; margin: 0 auto; padding: 26px 32px 22px; }",
+    "}",
+    ".dtop { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }",
+    ".dtop h1 { font-size: 26px; }",
+    ".dtop .foot { width: auto; font-size: 13.5px; padding: 0; }",
+    ".panel { background: var(--card); border: 1px solid var(--line); border-radius: 22px; min-height: 0; }",
+    ".side { display: flex; flex-direction: column; gap: 18px; min-height: 0; overflow: auto; }",
+    ".sum { padding: 26px 22px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }",
+    ".sum .big { display: flex; align-items: center; gap: 14px; }",
+    ".sum .big svg { width: 84px; height: 84px; }",
+    ".sum .num { font-size: 84px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }",
+    ".sum .lead { font-size: 18px; font-weight: 600; }",
+    ".sum .sub { color: var(--muted); font-size: 14px; }",
+    ".people { width: 100%; border-top: 1px solid var(--line); margin-top: 8px; padding-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 16px; align-items: center; font-size: 14.5px; text-align: left; }",
+    ".people .h { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }",
+    ".people .n { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }",
+    ".people .n.dim { color: var(--muted); font-weight: 400; }",
+    ".people .warn { grid-column: 2 / -1; color: var(--muted); text-align: right; }",
+    ".hand { padding: 18px 20px; display: flex; align-items: center; gap: 16px; }",
+    ".hand .qr { width: 132px; height: 132px; padding: 8px; border-radius: 12px; border: 1px solid var(--line); }",
+    ".hand b { display: block; font-size: 16px; margin-bottom: 4px; }",
+    ".hand span { color: var(--muted); font-size: 13.5px; }",
+    ".list { display: flex; flex-direction: column; overflow: hidden; }",
+    ".list .head, .row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 96px 170px; gap: 16px; align-items: center; padding: 0 24px; }",
+    ".list .head { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; padding-top: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }",
+    ".list .head :last-child { text-align: center; }", ".row .who { justify-self: start; }", ".row .rcode { justify-self: stretch; }",
+    ".rows { overflow: auto; min-height: 0; flex: 1; }",
+    ".row { min-height: 72px; border-bottom: 1px solid var(--line); }",
+    ".row:last-child { border-bottom: 0; }",
+    ".row .rwhere { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }",
+    ".row .rwhere span { color: var(--muted); font-weight: 400; }",
+    ".row .rwhen { color: var(--muted); font-size: 14.5px; }",
+    ".row .rwhen em { font-style: normal; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-size: 12.5px; display: inline-block; white-space: nowrap; }",
+    ".row .who { font-size: 13px; }",
+    ".row .rcode { border: 0; background: var(--soft); border-radius: 12px; padding: 8px 14px; font: 700 22px/1.1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: .08em; font-variant-numeric: tabular-nums; color: var(--ink); min-width: 150px; text-align: center; }",
+    ".row .rcode.ok { font-family: inherit; font-size: 14px; font-weight: 600; letter-spacing: 0; line-height: 1.7; }",
+    ".list .empty { margin: auto; padding: 24px; }",
+    ".list .empty svg { width: 120px; height: 120px; margin-bottom: 10px; }",
     "@media (prefers-reduced-motion: no-preference) { .stage > * { transition: opacity .18s ease; } }"
   ].join("\n");
 
   var REFRESH_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.6 2.2v2.6H11"/></svg>';
+
+  var PACKAGE_ICON = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M60 12 L104 34 L104 86 L60 108 L16 86 L16 34 Z"/><path d="M16 34 L60 56 L104 34"/><path d="M60 56 L60 108"/><path d="M38 23 L82 45 L82 62"/></svg>';
+  var LOCKER_ICON = '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="40" y="12" width="68" height="88" rx="3"/><rect x="54" y="26" width="40" height="60" stroke-width="3"/><path d="M40 12 L54 26 M108 12 L94 26 M40 100 L54 86 M108 100 L94 86" stroke-width="3"/><path d="M40 12 L14 24 L14 112 L40 100 Z"/><circle cx="22" cy="68" r="2.5" fill="currentColor" stroke-width="3"/></svg>';
+
+  // "40 min ago", then Yesterday, the weekday, a day count: the same wording as the TRMNL screen.
+  function whenLabel(iso) {
+    var t = Date.parse(iso || "");
+    if (isNaN(t)) return "";
+    var now = new Date(), then = new Date(t), age = now - t;
+    var day = function (d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+    var days = Math.round((day(now) - day(then)) / 86400000);
+    if (age >= 0 && (days <= 0 || age < 6 * 3600000)) {
+      var q = Math.floor(age / 900000) * 15;
+      if (q < 15) return "Just now";
+      if (q < 60) return q + " min ago";
+      var h = Math.floor(q / 60), m = q % 60;
+      if (h < 3 && m) return h + " hr " + m + " min ago";
+      return h === 1 ? "1 hour ago" : h + " hours ago";
+    }
+    if (days <= 0) return "Today";
+    if (days === 1) return "Yesterday";
+    if (days < 7) return then.toLocaleDateString([], { weekday: "long" });
+    return days + " days ago";
+  }
+
+  // Link for the hand-off QR code: who~carrier~place~code per package after the "#", as the locker codes page reads it.
+  function pickupUrl(items) {
+    var part = function (v) { return encodeURIComponent(String(v || "").replace(/~/g, "-").slice(0, 40)); };
+    var list = items.slice(0, 8).map(function (p) {
+      var m = /^Locker (\S+)$/.exec(p.place);
+      return [part(p.who), part(p.carrier), m ? "*" + part(m[1]) : part(p.place), part(p.code)].join("~");
+    });
+    return list.length ? PICKUP_PAGE + "#" + list.join(";") : "";
+  }
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -2379,7 +2457,7 @@ var qrcode = function() {
     return n;
   }
 
-  function qrSvg(text) {
+  function qrSvg(text, label) {
     var qr = qrcode(0, "M");
     qr.addData(text);
     qr.make();
@@ -2389,7 +2467,7 @@ var qrcode = function() {
     svg.setAttribute("viewBox", "0 0 " + n + " " + n);
     svg.setAttribute("shape-rendering", "crispEdges");
     svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", "QR code for this access code");
+    svg.setAttribute("aria-label", label || "QR code for this access code");
     var d = "";
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) d += "M" + c + " " + r + "h1v1h-1z";
     var path = document.createElementNS(ns, "path");
@@ -2406,7 +2484,7 @@ var qrcode = function() {
       this._config = {};
       this._items = [];
       this._problem = "";
-      this._accounts = 0;
+      this._accounts = [];
       this._index = 0;
       this._picked = this._loadPicked();
       this._sig = null;
@@ -2450,15 +2528,22 @@ var qrcode = function() {
             return id.indexOf("sensor.") === 0 && hass.states[id].attributes.luxer_one === "packages";
           }).sort().map(function (id) { return hass.states[id]; });
       var multi = states.length > 1;
-      var items = [], down = [], updated = "";
+      var items = [], down = [], updated = "", accounts = [];
       states.forEach(function (s) {
         var a = s.attributes || {};
-        if (s.state === "unavailable" || s.state === "unknown") { down.push(a.account || a.friendly_name || s.entity_id); return; }
+        // The lifetime "picked up" count lives in the sensor next to this one.
+        var total = hass.states[s.entity_id.replace(/_packages$/, "_picked_up")];
+        var picked = total && s.entity_id !== total.entity_id && /^\d+$/.test(total.state) ? Number(total.state) : null;
+        var account = { name: String(a.account || a.friendly_name || s.entity_id), count: 0, picked: picked, more: !!(total && total.attributes && total.attributes.or_more), down: false };
+        accounts.push(account);
+        if (s.state === "unavailable" || s.state === "unknown") { account.down = true; down.push(account.name); return; }
+        account.count = (Array.isArray(a.packages) ? a.packages : []).filter(function (p) { return p && p.access_code; }).length;
         if (s.last_updated > updated) updated = s.last_updated;
         (Array.isArray(a.packages) ? a.packages : []).forEach(function (p) {
           items.push({
             id: String(p.id), who: multi ? String(a.account || "") : "", carrier: p.carrier === "Package" ? "" : String(p.carrier || ""),
-            place: String(p.where || ""), code: String(p.access_code || "").replace(/\s+/g, ""), delivered: p.delivered || ""
+            place: String(p.where || ""), code: String(p.access_code || "").replace(/\s+/g, ""), delivered: p.delivered || "",
+            perishable: !!p.perishable
           });
         });
       });
@@ -2467,7 +2552,7 @@ var qrcode = function() {
       var problem = "";
       if (!states.length) problem = "setup";
       else if (down.length) problem = down.join(", ");
-      return { items: items, problem: problem, accounts: states.length, updated: updated, entities: states.map(function (s) { return s.entity_id; }) };
+      return { items: items, problem: problem, accounts: accounts, updated: updated, entities: states.map(function (s) { return s.entity_id; }) };
     }
 
     _loadPicked() {
@@ -2528,7 +2613,20 @@ var qrcode = function() {
       this._foot.appendChild(this._footText);
       this._app.appendChild(top); this._app.appendChild(this._stage); this._app.appendChild(bar); this._app.appendChild(this._foot);
       this._wrap.appendChild(this._app);
+      this._desk = el("div", "desk");
+      var dtop = el("header", "dtop");
+      dtop.appendChild(el("h1", "", this._config.title || "Locker codes"));
+      this._dfoot = el("button", "foot"); this._dfoot.type = "button";
+      this._dfoot.innerHTML = REFRESH_ICON;
+      this._dfootText = el("span");
+      this._dfoot.appendChild(this._dfootText);
+      dtop.appendChild(this._dfoot);
+      this._side = el("div", "side");
+      this._list = el("section", "panel list");
+      this._desk.appendChild(dtop); this._desk.appendChild(this._side); this._desk.appendChild(this._list);
+      this._wrap.appendChild(this._desk);
       root.appendChild(this._wrap);
+      this._dfoot.addEventListener("click", function () { self._refresh(); });
 
       this._back.addEventListener("click", function () { self._go(self._index - 1); });
       this._next.addEventListener("click", function () { self._go(self._index + 1); });
@@ -2559,7 +2657,7 @@ var qrcode = function() {
       var self = this;
       if (!this._hass || this._refreshing || !this._entities || !this._entities.length) return;
       this._refreshing = true;
-      this._footText.textContent = "Checking Luxer One…";
+      this._footText.textContent = this._dfootText.textContent = "Checking Luxer One…";
       var finish = function () { self._refreshing = false; self._drawFoot(); };
       this._hass.callService("homeassistant", "update_entity", { entity_id: this._entities }).then(finish, finish);
     }
@@ -2570,10 +2668,103 @@ var qrcode = function() {
         var t = new Date(this._updated);
         if (!isNaN(t)) text = "Checked " + t.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + " by your Home Assistant.";
       }
-      this._footText.textContent = "";
-      this._footText.appendChild(document.createTextNode(text + " "));
-      this._footText.appendChild(el("u", "", "Check now"));
-      this._foot.style.visibility = this._entities && this._entities.length ? "visible" : "hidden";
+      var show = this._entities && this._entities.length ? "visible" : "hidden";
+      [[this._foot, this._footText], [this._dfoot, this._dfootText]].forEach(function (pair) {
+        pair[1].textContent = "";
+        pair[1].appendChild(document.createTextNode(text + " "));
+        pair[1].appendChild(el("u", "", "Check now"));
+        pair[0].style.visibility = show;
+      });
+    }
+
+    // Everything at a glance: totals per person, every package with its code, and a QR code that puts the codes on a phone.
+    _drawDesk() {
+      var items = this._items, accounts = this._accounts, side = this._side, list = this._list;
+      side.textContent = "";
+      list.textContent = "";
+      var sum = el("section", "panel sum");
+      var big = el("div", "big");
+      var icon = el("span");
+      icon.innerHTML = items.length ? PACKAGE_ICON : LOCKER_ICON;
+      big.appendChild(icon);
+      if (items.length) big.appendChild(el("span", "num", String(items.length)));
+      sum.appendChild(big);
+      if (this._problem === "setup") {
+        sum.appendChild(el("div", "lead", "No Luxer One account yet"));
+        sum.appendChild(el("div", "sub", "Add one under Settings, Devices & services, Luxer One."));
+      } else {
+        sum.appendChild(el("div", "lead", items.length ? (items.length === 1 ? "Package" : "Packages") + " to pick up" : "All picked up"));
+        if (!items.length) sum.appendChild(el("div", "sub", "No packages waiting in your " + (accounts.length > 1 ? "lockers" : "locker")));
+      }
+      if (accounts.length) {
+        var people = el("div", "people");
+        people.appendChild(el("span", "h", accounts.length > 1 ? "Person" : "Account"));
+        people.appendChild(el("span", "h n", "Waiting"));
+        people.appendChild(el("span", "h n", "Picked up"));
+        accounts.forEach(function (a) {
+          people.appendChild(el("span", "", a.name));
+          if (a.down) { people.appendChild(el("span", "warn", "Sign-in needed")); return; }
+          people.appendChild(el("span", "n" + (a.count ? "" : " dim"), String(a.count)));
+          people.appendChild(el("span", "n dim", a.picked === null ? "" : a.picked + (a.more ? "+" : "")));
+        });
+        sum.appendChild(people);
+      }
+      side.appendChild(sum);
+
+      var url = pickupUrl(items);
+      if (url) {
+        var hand = el("section", "panel hand");
+        var box = el("div", "qr");
+        try { box.appendChild(qrSvg(url, "QR code that opens the codes on a phone")); hand.appendChild(box); } catch (err) { /* too long for a QR code: the list still shows every code */ }
+        var words = el("div");
+        words.appendChild(el("b", "", "Take the codes with you"));
+        words.appendChild(el("span", "", "Scan with your phone. It opens each access code with the QR code the locker reads." + (items.length > 8 ? " The first 8 packages fit." : "")));
+        hand.appendChild(words);
+        if (box.firstChild) side.appendChild(hand);
+      }
+
+      if (!items.length) {
+        var e = el("div", "empty");
+        if (this._problem && this._problem !== "setup") {
+          e.appendChild(el("h2", "", "Sign-in needed"));
+          e.appendChild(el("p", "", "Home Assistant cannot read the packages of " + this._problem + ". Open Settings, Devices & services, Luxer One to sign in again."));
+        } else if (this._problem !== "setup") {
+          e.appendChild(el("h2", "", "Nothing to pick up"));
+          e.appendChild(el("p", "", "New packages are listed here with their locker and access code as soon as Luxer One reports them."));
+        }
+        list.appendChild(e);
+        return;
+      }
+      var multi = accounts.length > 1;
+      var head = el("div", "head");
+      ["Locker", "Delivered", multi ? "For" : "", "Access code"].forEach(function (t) { head.appendChild(el("span", "", t)); });
+      list.appendChild(head);
+      var rows = el("div", "rows");
+      var canCopy = !!(navigator.clipboard && window.isSecureContext);
+      items.forEach(function (p) {
+        var row = el("div", "row");
+        var where = el("div", "rwhere", p.place || p.carrier || "Package");
+        if (p.place && p.carrier) { where.appendChild(document.createTextNode(" ")); where.appendChild(el("span", "", "· " + p.carrier)); }
+        row.appendChild(where);
+        var when = el("div", "rwhen", whenLabel(p.delivered));
+        if (p.perishable) { when.appendChild(document.createTextNode(" ")); when.appendChild(el("em", "", "Perishable")); }
+        row.appendChild(when);
+        row.appendChild(p.who ? el("span", "who", p.who) : el("span"));
+        var code = el("button", "rcode", p.code);
+        code.type = "button";
+        code.title = canCopy ? "Copy" : "";
+        code.setAttribute("aria-label", "Access code " + p.code.split("").join(" ") + (canCopy ? ". Click to copy." : ""));
+        code.addEventListener("click", function () {
+          if (!canCopy) return;
+          navigator.clipboard.writeText(p.code).then(function () {
+            code.textContent = "Copied"; code.classList.add("ok");
+            setTimeout(function () { code.textContent = p.code; code.classList.remove("ok"); }, 1200);
+          }, function () {});
+        });
+        row.appendChild(code);
+        rows.appendChild(row);
+      });
+      list.appendChild(rows);
     }
 
     _draw() {
@@ -2584,6 +2775,7 @@ var qrcode = function() {
       stage.textContent = "";
       this._dots.textContent = "";
       this._drawFoot();
+      this._drawDesk();
       if (!items.length) {
         this._app.classList.add("none");
         stage.classList.remove("done");
@@ -2596,7 +2788,7 @@ var qrcode = function() {
           e.appendChild(el("p", "", "Home Assistant cannot read the packages of " + this._problem + ". Open Settings, Devices & services, Luxer One to sign in again."));
         } else {
           e.appendChild(el("h2", "", "All picked up"));
-          e.appendChild(el("p", "", "No packages waiting in your " + (this._accounts > 1 ? "lockers" : "locker") + ". Access codes and locker QR codes show up here when one arrives."));
+          e.appendChild(el("p", "", "No packages waiting in your " + (this._accounts.length > 1 ? "lockers" : "locker") + ". Access codes and locker QR codes show up here when one arrives."));
         }
         stage.appendChild(e);
         return;
